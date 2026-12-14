@@ -7,6 +7,7 @@ import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.widget.doAfterTextChanged
 import com.example.calendaralarm.databinding.ActivityFilterSettingsBinding
 import com.example.calendaralarm.databinding.ItemFilterActionBinding
 import com.example.calendaralarm.databinding.ItemFilterCriterionBinding
@@ -23,7 +24,7 @@ class FilterSettingsActivity : AppCompatActivity() {
         private val VISIBILITY_OPTS  = listOf("Show", "Hide")
         private val ALARM_OPTS       = listOf("Enable", "Disable")
         private val QUIET_HOURS_OPTS = FilterAction.QuietHoursMode.values().map { it.display }
-        private val RELATIVE_TO_OPTS = listOf("before event start", "before event end")
+        private val RELATIVE_TO_OPTS = listOf("Event start", "Event end")
     }
 
     private lateinit var binding: ActivityFilterSettingsBinding
@@ -192,6 +193,12 @@ class FilterSettingsActivity : AppCompatActivity() {
             }
         }
 
+        fun showAdvanceTiming() {
+            b.advanceLayout.helperText = with(readAdvance(b)) { "Alarm ${describeAdvance(minutes, relativeToEnd)}" }
+        }
+        b.advanceInput.doAfterTextChanged { showAdvanceTiming() }
+        b.advanceRelativeDropdown.doAfterTextChanged { showAdvanceTiming() }
+
         b.actionTypeDropdown.setOnItemClickListener { _, _, pos, _ ->
             b.toggleDropdown.setText("", false)
             showForActionType(pos)
@@ -241,9 +248,7 @@ class FilterSettingsActivity : AppCompatActivity() {
                         b.toggleDropdown.text.toString() == VISIBILITY_OPTS[0]))
                 1 -> result.add(FilterAction.AlarmAction(
                         b.toggleDropdown.text.toString() == ALARM_OPTS[0]))
-                2 -> result.add(FilterAction.AdvanceAction(
-                        b.advanceInput.text.toString().toIntOrNull() ?: 5,
-                        b.advanceRelativeDropdown.text.toString() == RELATIVE_TO_OPTS[1]))
+                2 -> result.add(readAdvance(b))
                 3 -> {
                     val modeIdx = QUIET_HOURS_OPTS.indexOf(b.toggleDropdown.text.toString())
                     val mode = FilterAction.QuietHoursMode.values()
@@ -254,6 +259,10 @@ class FilterSettingsActivity : AppCompatActivity() {
         }
         return result
     }
+
+    private fun readAdvance(b: ItemFilterActionBinding) = FilterAction.AdvanceAction(
+        b.advanceInput.text.toString().toIntOrNull() ?: 5,
+        b.advanceRelativeDropdown.text.toString() == RELATIVE_TO_OPTS[1])
 
     // ── Save / Delete ─────────────────────────────────────────────────────────
 

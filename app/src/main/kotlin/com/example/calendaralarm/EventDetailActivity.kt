@@ -199,14 +199,13 @@ class EventDetailActivity : AppCompatActivity() {
     private fun updateAdvanceStatus() {
         val preferences = prefs.eventPreferences
         val flags = FilterEngine.effectiveFlags(listOf(event), prefs.eventFilters, preferences).getValue(event)
-        val minutes = flags.advanceMinutesOr(prefs.advanceMinutes)
-        val anchor = if (flags.advanceRelativeToEnd) "end" else "start"
+        val timing = describeAdvance(flags.advanceMinutesOr(prefs.advanceMinutes), flags.advanceRelativeToEnd)
         val source = when {
             FilterEngine.advanceOverride(event, preferences.associateBy { it.key }) != null -> "set for this event"
             flags.advanceMinutes != null -> "from filter"
             else -> "default"
         }
-        binding.advanceStatus.text = "Alarm $minutes min before $anchor ($source)."
+        binding.advanceStatus.text = "Alarm $timing ($source)."
     }
 
     private fun saveAdvancePreference(minutes: Int?) {

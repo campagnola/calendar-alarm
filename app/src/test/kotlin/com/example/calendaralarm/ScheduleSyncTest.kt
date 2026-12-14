@@ -227,13 +227,17 @@ class ScheduleSyncTest {
         assertEquals(listOf(todayTrigger), sim.pendingEventAlarmTriggers())
     }
 
-    @Test fun `the event page sets a reminder interval for that event alone`() {
+    private fun openTodayEventDetail(): EventDetailActivity {
         sim.setIcsContent(ics(todayEvent))
         bootAndFirstPoll()
         val activity = openMainActivity()
         activity.firstCard().performClick()
-        val detailIntent = shadowOf(activity).nextStartedActivity
-        val detail = Robolectric.buildActivity(EventDetailActivity::class.java, detailIntent).setup().get()
+        return Robolectric.buildActivity(EventDetailActivity::class.java, shadowOf(activity).nextStartedActivity)
+            .setup().get()
+    }
+
+    @Test fun `the event page sets a reminder interval for that event alone`() {
+        val detail = openTodayEventDetail()
         val status = detail.findViewById<TextView>(R.id.advanceStatus)
         assertEquals("Alarm 5 min before start (default).", status.text.toString())
 
@@ -253,6 +257,16 @@ class ScheduleSyncTest {
         assertEquals("Alarm 5 min before start (default).", status.text.toString())
         sim.runUntil(startMs + 3 * 60_000L)
         assertEquals(listOf(utcMs(june18, 13, 55)), sim.pendingEventAlarmTriggers())
+    }
+
+    @Test fun `the event page sets a reminder after the event starts`() {
+        val detail = openTodayEventDetail()
+        detail.findViewById<TextView>(R.id.advanceInput).text = "-30"
+        detail.findViewById<View>(R.id.saveAdvanceButton).performClick()
+        assertEquals("Alarm 30 min after start (set for this event).",
+                     detail.findViewById<TextView>(R.id.advanceStatus).text.toString())
+        sim.runUntil(startMs + 60_000L)
+        assertEquals(listOf(utcMs(june18, 14, 30)), sim.pendingEventAlarmTriggers())
     }
 
     @Test fun `the bell's tap target is a square as tall as a one-line card`() {

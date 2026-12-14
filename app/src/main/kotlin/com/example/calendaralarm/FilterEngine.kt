@@ -52,7 +52,7 @@ object FilterEngine {
         }
     }
 
-    /** The per-event advance warning (minutes before start) overriding filters and the default. */
+    /** The per-event advance warning (minutes before start, negative: after) overriding filters and the default. */
     fun advanceOverride(event: CalendarEvent, prefByKey: Map<String, EventPreference>): Int? =
         prefByKey[EventPreference.eventKey(event)]?.advanceMinutes
 

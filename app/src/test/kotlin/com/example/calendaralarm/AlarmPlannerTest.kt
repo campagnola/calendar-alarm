@@ -59,6 +59,12 @@ class AlarmPlannerTest {
         }
     }
 
+    @Test fun `a negative advance fires after the event starts`() {
+        val ev = event(tomorrow, 10)
+        val flags = mapOf(ev to FilterEngine.EventFlags(advanceMinutes = -30))
+        assertEquals(listOf(utcMs(tomorrow, 10, 30)), plan(listOf(ev), flags).map { it.triggerMs })
+    }
+
     // ── Test 2 ────────────────────────────────────────────────────────────────
     // A standard event whose start time falls within quiet hours is moved to the
     // beginning of quiet hours (the default EARLY mode when quietHoursAlarmEnabled).

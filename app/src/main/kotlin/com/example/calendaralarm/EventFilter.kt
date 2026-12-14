@@ -75,6 +75,7 @@ sealed class FilterAction {
 
     data class VisibilityAction(val show: Boolean)    : FilterAction()
     data class AlarmAction(val enable: Boolean)       : FilterAction()
+    /** Alarm [minutes] before the event's start or end; negative minutes mean after it. */
     data class AdvanceAction(val minutes: Int, val relativeToEnd: Boolean = false) : FilterAction()
     data class QuietHoursAction(val mode: QuietHoursMode) : FilterAction()
 
@@ -98,5 +99,15 @@ sealed class FilterAction {
                 )
                 else         -> throw IllegalArgumentException("unknown filter action type '$type'")
             }
+    }
+}
+
+/** The alarm time in words, e.g. "30 min after start"; [minutes] is signed as in [FilterAction.AdvanceAction]. */
+fun describeAdvance(minutes: Int, relativeToEnd: Boolean): String {
+    val anchor = if (relativeToEnd) "end" else "start"
+    return when {
+        minutes > 0 -> "$minutes min before $anchor"
+        minutes < 0 -> "${-minutes} min after $anchor"
+        else        -> "at $anchor"
     }
 }

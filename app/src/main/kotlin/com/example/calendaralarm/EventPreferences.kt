@@ -7,7 +7,7 @@ import org.json.JSONObject
 fun setEventAlarm(context: Context, event: CalendarEvent, scope: EventPreference.Scope, enabled: Boolean) =
     updateEventPreference(context, event, scope) { it.copy(alarmEnabled = enabled) }
 
-/** Overrides [event]'s advance warning in minutes before start (null restores filter/default) and resyncs alarms. */
+/** Overrides [event]'s advance warning in minutes before start (negative: after; null restores filter/default) and resyncs alarms. */
 fun setEventAdvance(context: Context, event: CalendarEvent, minutes: Int?) =
     updateEventPreference(context, event, EventPreference.Scope.EVENT) { it.copy(advanceMinutes = minutes) }
 
